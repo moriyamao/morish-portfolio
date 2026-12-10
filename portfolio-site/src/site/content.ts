@@ -168,24 +168,25 @@ export const cases: CaseStudy[] = [
     num: "03",
     title: "TravelEase",
     kicker: "Academic project / full-stack development",
-    lede: "A travel planner that keeps trips, daily plans, budgets and support in one place. Currently being renovated.",
+    lede: "A group travel planner: trips, day-by-day plans, budgets, shared expenses and support in one place. Rebuilt with a new design, a public landing page and demo trip, and browser tests that run on every change.",
     tags: ["PHP", "MySQL", "JavaScript", "Groq API"],
     facts: [
       { k: "Role", v: "Front end and back end" },
       { k: "Deployed", v: "Render, PHP and MySQL" },
       { k: "Access", v: "Customer, staff, administrator" },
-      { k: "Status", v: "Under renovation" },
+      { k: "Testing", v: "10 Playwright suites in CI" },
     ],
     sections: [
       {
         h: "What I built",
         fig: {
           src: "/assets/shots/travelease-dashboard.png",
-          alt: "TravelEase dashboard showing a journey card, search and filter controls, and a support panel",
-          caption: "The customer dashboard: trips, search, planning and support together.",
+          alt: "TravelEase dashboard with a next-journey countdown, trip counts by status, and trip cards with search and filters",
+          caption: "The redesigned dashboard: the next trip and its countdown, trips by status, and search and filters.",
         },
         p: [
-          "The whole stack, in PHP and MySQL. Customers plan trips day by day, log estimated and actual costs, and see at a glance whether they're over budget.",
+          "The whole stack, in PHP and MySQL. Travelers plan trips day by day with friends as editors, commenters or viewers, track estimated and actual costs, split shared expenses, keep a packing list and bookings, and export the itinerary to a calendar or print it.",
+          "Accounts have email verification, password reset and change, confirmed email changes, sign-in history and idle-session timeouts. Members get invitation emails and planning reminders, and an audit log records who changed what.",
           "A support assistant answers questions through the Groq API and hands off to a human staff member for anything sensitive, like account security, billing or complaints. If the AI service fails, the conversation goes to staff instead of getting a made-up answer.",
         ],
       },
@@ -193,33 +194,39 @@ export const cases: CaseStudy[] = [
         h: "A look around",
         figs: [
           {
+            src: "/assets/shots/travelease-landing.png",
+            alt: "TravelEase landing page with the headline Your whole trip, in one calm place, and a sample Tokyo trip card",
+            caption: "The new landing page, with a demo trip visitors can browse without an account.",
+          },
+          {
             src: "/assets/shots/travelease-plan.png",
-            alt: "TravelEase new-trip form with destination, dates, status, currency, budget, and notes",
-            caption: "Creating a trip: destination, dates, currency, budget and notes.",
+            alt: "TravelEase new-trip form with destination, trip name, dates, currency, budget and time zone",
+            caption: "Creating a trip, with live validation on every field.",
           },
           {
             src: "/assets/shots/travelease-trip.png",
-            alt: "Sample TravelEase trip showing an itinerary item and estimated and actual costs",
-            caption: "A sample trip with its itinerary and estimated versus actual costs (illustrative figures).",
+            alt: "TravelEase trip page for a Tokyo weekend with tabs for itinerary, places, expenses, bookings, reminders, packing, history and share links",
+            caption: "A trip page: progress, spending against budget, travelers and schedule checks (sample data).",
           },
           {
             src: "/assets/shots/travelease-chat.png",
-            alt: "TravelEase support chat with a greeting and reply",
-            caption: "The support chat.",
+            alt: "TravelEase assistant chat panel with a question and a reply",
+            caption: "The support assistant (reply from a local test stub).",
           },
         ],
       },
       {
         h: "The key decision",
         p: [
-          "Access checks live in the database query itself: a trip only loads if its ID and the signed-in user's ID both match, so one customer can't open another's trip by changing a URL. Roles are separated server-side, passwords are hashed, Google sign-in is verified on the server, and forms carry CSRF tokens.",
+          "Access checks live in the database query itself: a trip only loads for its members, and each role's permissions are checked on the server, so nobody can open or edit another trip by changing a URL. Passwords are hashed, Google sign-in is verified on the server, and forms carry CSRF tokens.",
+          "The renovation hardened the rest: versioned activities so a stale edit can't overwrite a newer save, per-account limits on sign-in attempts, support messages and AI trip ideas, HSTS and security headers, and verified TLS to the database.",
         ],
       },
       {
         h: "Limits",
         list: [
           "The assistant's \"I need a human\" judgment isn't calibrated, and the escalation keywords aren't exhaustive.",
-          "Still needs testing for edge cases: unauthorized access attempts, odd budgets and dates, concurrent edits, and login abuse.",
+          "The tests cover these cases locally and in CI against throwaway databases with fake mail and storage. Production email delivery, database TLS and backup restores haven't been verified against the live services.",
         ],
       },
     ],
@@ -586,11 +593,11 @@ export const selected: Work[] = [
     key: "travelease",
     title: "TravelEase",
     kind: "Academic / full-stack",
-    line: "A travel planner with daily itineraries, estimated and actual budgets, role-based access, and AI-to-human support.",
-    built: "I built the front end and the back end: trips, itineraries, budget summaries, and staff escalation.",
+    line: "A group travel planner with day-by-day itineraries, budgets and shared expenses, trip roles, reminders, and AI-to-human support.",
+    built: "I built the front end and the back end, then redesigned and hardened it, with browser tests running on every change.",
     tags: ["PHP", "MySQL", "Groq API"],
     img: "/assets/shots/travelease-dashboard.png",
-    alt: "TravelEase customer dashboard with a sample journey and planning controls",
+    alt: "TravelEase dashboard with a next-journey countdown and trip cards",
     links: [
       { label: "Open the live site", href: "https://travelease-zp7o.onrender.com/auth/login.php", primary: true },
       { label: "Case study", href: "/case/travelease" },
@@ -760,7 +767,7 @@ export const academic: Academic[] = [
     title: "TravelEase",
     kind: "Full-stack application",
     role: "Front end and back end",
-    line: "A travel planner with daily itineraries, estimated and actual budgets, role-based access, and AI-to-human support.",
+    line: "A group travel planner with day-by-day itineraries, budgets and shared expenses, trip roles, reminders, and AI-to-human support.",
     tags: ["PHP", "MySQL", "JavaScript", "Groq API"],
     links: [
       { label: "Live website", href: "https://travelease-zp7o.onrender.com/auth/login.php", primary: true },

@@ -32,7 +32,7 @@ const shots: Record<string, string> = {flyrank: "/assets/shots/flyrank.jpg"};
 
 const heroStack = [
   {src: "/assets/shots/trace.jpg", alt: "TRACE algorithm learning lab"},
-  {src: "/assets/shots/travelease-dashboard.png", alt: "TravelEase dashboard"},
+  {src: "/assets/shots/travelease-dashboard.png", alt: "TravelEase dashboard with the next trip and trip cards"},
   {src: "/assets/shots/leakagelens.jpg", alt: "LeakageLens dataset auditor"},
   {src: "/assets/shots/habitat.jpg", alt: "HABITAT floor plan and 3D view"},
 ];
