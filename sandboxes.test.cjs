@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-for (const slug of ['habitat', 'trace']) {
+for (const slug of ['habitat', 'trace', 'painterly-dead']) {
   test(slug + ': static entrypoint assets and relative module imports resolve', () => {
     const root = path.join(__dirname, 'projects', slug);
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

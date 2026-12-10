@@ -726,6 +726,19 @@ export const lab: LabItem[] = [
     alt: "CARKIT race: the player's navy #27 race car chasing red and green rivals down the start straight, with lap, position and rev-light read-outs",
     href: `${BASE}/projects/carkit/`,
   },
+  {
+    key: "painterly-dead",
+    num: "07",
+    title: "PAINTERLY DEAD",
+    kind: "First-person zombie survival",
+    group: "game",
+    status: "Playable",
+    line: "Survive a moonlit city block drawn entirely in animated brush strokes. Scavenge fuel, restart a condo generator and put down The Super in the stairwell. A custom stroke renderer tuned for laptop GPUs.",
+    tags: ["TypeScript", "Three.js", "WebGL2", "Web Audio"],
+    img: "/assets/shots/painterly-dead.jpg",
+    alt: "PAINTERLY DEAD: a zombie bursting into streaks of red paint under a flashlight in front of a rain-soaked gas station",
+    href: `${BASE}/projects/painterly-dead/`,
+  },
 ];
 
 export type Academic = {

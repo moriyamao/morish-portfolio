@@ -6,7 +6,7 @@ Static portfolio with machine learning case studies and reproducible project sou
 
 The portfolio uses the exported Higgsfield design: a sage-and-chartreuse system
 map, reversible scroll animation, project screenshots, case studies, and visible
-certifications. "Connect the pieces" includes all 23 distinct published projects.
+certifications. "Connect the pieces" includes all 24 distinct published projects.
 "Make something real" narrows to HABITAT, LeakageLens, TravelEase, and FlyRank.
 Co-authored research and client concepts retain their attribution and status.
 
@@ -51,6 +51,7 @@ The Sandbox / Just Because section collects interactive tools, learning games, a
 | CATALYST | [Pixel chemistry adventure](projects/catalyst/) | — | [Source and checks](projects/catalyst/README.md) |
 | LAST TENANT | [Playable Roblox experience](https://www.roblox.com/games/102651311116462/LAST-TENANT) | — | Roblox Studio / Luau |
 | CARKIT | [Build and race a race car](projects/carkit/) | — | [Notes and controls](projects/carkit/README.md) |
+| PAINTERLY DEAD | [Painterly zombie survival](projects/painterly-dead/) | — | [Source repository](https://github.com/moriyamao/painterly-dead) |
 
 The browser projects run on the existing static GitHub Pages deployment. HABITAT
 vendors Three.js locally; the others have no external runtime dependencies. Each
