@@ -77,7 +77,7 @@ export function initMotion(root: HTMLElement) {
     const heroWords = hero.querySelectorAll(".v-w > span");
     const heroBits = hero.querySelectorAll("[data-hero]");
     const cards = gsap.utils.toArray<HTMLElement>(".v-stack__card");
-    gsap.set(heroWords, {yPercent: 115, rotate: 4});
+    gsap.set(heroWords, {yPercent: 135, rotate: 4});
     gsap.set(heroBits, {y: 24, opacity: 0});
     gsap.set(cards, {y: () => window.innerHeight * .7, rotate: (i: number) => 18 - i * 6, opacity: 0});
     html.classList.add("hero-ready");
@@ -159,7 +159,7 @@ export function initMotion(root: HTMLElement) {
 
     // ---------- Section headings: word rise ----------
     gsap.utils.toArray<HTMLElement>("[data-split]").forEach(h => {
-      gsap.from(h.querySelectorAll(".v-w > span"), {yPercent: 115, rotate: 3, duration: 1.1, ease: "expo.out", stagger: .06,
+      gsap.from(h.querySelectorAll(".v-w > span"), {yPercent: 135, rotate: 3, duration: 1.1, ease: "expo.out", stagger: .06,
         scrollTrigger: {trigger: h, start: "top 85%"}});
     });
 

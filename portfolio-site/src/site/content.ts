@@ -231,7 +231,7 @@ export const cases: CaseStudy[] = [
       },
     ],
     links: [
-      { label: "Open the live site", href: "https://travelease-zp7o.onrender.com/auth/login.php", primary: true },
+      { label: "Open the live demo", href: "https://travelease-zp7o.onrender.com/public/demo.php", primary: true },
       { label: "Source", href: "https://github.com/moriyamao/TravelEase" },
     ],
   },
@@ -451,7 +451,7 @@ export const cases: CaseStudy[] = [
         ],
       },
     ],
-    links: [{ label: "Repository", href: "https://github.com/moriyamao", primary: true }],
+    links: [],
   },
   {
     slug: "breast-ultrasound",
@@ -599,7 +599,7 @@ export const selected: Work[] = [
     img: "/assets/shots/travelease-dashboard.png",
     alt: "TravelEase dashboard with a next-journey countdown and trip cards",
     links: [
-      { label: "Open the live site", href: "https://travelease-zp7o.onrender.com/auth/login.php", primary: true },
+      { label: "Open the live demo", href: "https://travelease-zp7o.onrender.com/public/demo.php", primary: true },
       { label: "Case study", href: "/case/travelease" },
     ],
     caseSlug: "travelease",
@@ -770,7 +770,7 @@ export const academic: Academic[] = [
     line: "A group travel planner with day-by-day itineraries, budgets and shared expenses, trip roles, reminders, and AI-to-human support.",
     tags: ["PHP", "MySQL", "JavaScript", "Groq API"],
     links: [
-      { label: "Live website", href: "https://travelease-zp7o.onrender.com/auth/login.php", primary: true },
+      { label: "Live demo", href: "https://travelease-zp7o.onrender.com/public/demo.php", primary: true },
       { label: "Case study", href: "/case/travelease" },
       { label: "Source", href: "https://github.com/moriyamao/TravelEase" },
     ],
@@ -834,7 +834,6 @@ export const academic: Academic[] = [
     tags: ["Python", "NumPy", "Notebook"],
     links: [
       { label: "Case study", href: "/case/mlp", primary: true },
-      { label: "Repository", href: "https://github.com/moriyamao" },
     ],
   },
 ];
