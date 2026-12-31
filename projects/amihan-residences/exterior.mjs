@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { picture } from './device.mjs';
 import { M, Batch, CUBE, rng, box } from './kit.mjs';
 import { windowMaterial, cellOf, moodOf } from './windows.mjs';
 import { SKY } from './sky.mjs';
@@ -9,7 +10,7 @@ const low = SKY.data.slice(-SKY.w * 3); /** Average colour just above the horizo
 
 /** A photographed sky (textures/sky.webp: upper half, brightness stored as a cube root), with hazy ground below. */
 export async function createSky() {
-  const t = await new THREE.TextureLoader().loadAsync(new URL('./textures/sky.webp', import.meta.url).href); t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+  const t = await picture('sky.webp'); t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
   return new THREE.Mesh(new THREE.SphereGeometry(700, 48, 32), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sky: { value: t }, haze: { value: HORIZON }, ground: { value: new THREE.Color(.34, .31, .26) } },
     vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',

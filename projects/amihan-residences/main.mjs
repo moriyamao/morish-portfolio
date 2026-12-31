@@ -11,6 +11,7 @@ import { SUN_E } from './light.mjs';
 import { loadWindows } from './windows.mjs';
 import { createScenery, loadScenery } from './scenery.mjs';
 import { createLight, setReflections, setRoomBox } from './glow.mjs';
+import { LITE } from './device.mjs';
 
 const $ = s => document.querySelector(s), body = document.body, canvas = $('#view'), tag = $('#tag');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -18,26 +19,44 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { $('#fail').hidden = false; body.dataset.mode = 'failed'; throw e; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; const t0 = performance.now(), marks = {}; await Promise.all([initMaterials(), loadWindows(), loadScenery()]); marks.bake = performance.now() - t0;
+renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has('check'); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; const t0 = performance.now(), marks = {}; 
+// Only what the street needs. Homes load once the building is on screen.
+const skyReady = createSky(); try { await Promise.all([initMaterials(false), loadWindows(), loadScenery(), skyReady]); }
+catch (e) { $('#fail').textContent = 'The building did not load. Check your connection and reload the page.'; $('#fail').hidden = false; body.dataset.mode = 'failed'; throw e; } marks.bake = performance.now() - t0;
 
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, .12, 900);
 scene.fog = new THREE.Fog(HORIZON, 190, 760);
-const sky = await createSky(), pmrem = new THREE.PMREMGenerator(renderer); scene.add(sky);
-const sun = new THREE.DirectionalLight(new THREE.Color(...SUN_E.map(v => v / SUN_E[0])), SUN_E[0]); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.autoUpdate = false; scene.add(sun, sun.target);
+const sky = await skyReady, pmrem = new THREE.PMREMGenerator(renderer); scene.add(sky);
+const sun = new THREE.DirectionalLight(new THREE.Color(...SUN_E.map(v => v / SUN_E[0])), SUN_E[0]); sun.castShadow = true; sun.shadow.mapSize.setScalar(LITE ? 2048 : 4096); sun.shadow.autoUpdate = false; scene.add(sun, sun.target);
 const shade = () => { sun.shadow.needsUpdate = true; };
 /** Spread the sun's shadow map over the whole street, or keep it all for one home so edges stay crisp. */
 function aimSun(u) {
   const c = sun.shadow.camera, r = u ? Math.hypot(u.w, 9) / 2 + 1.5 : 0; sun.target.position.set(...(u ? toWorld(u, 0, 1.5, -3).toArray() : [0, 18, 0])); sun.position.copy(SUN).add(sun.target.position); if (!u) sun.position.copy(SUN);
   Object.assign(c, u ? { left: -r, right: r, top: 6, bottom: -6, near: 60, far: 150 } : { left: -120, right: 120, top: 62, bottom: -62, near: -40, far: 280 }); c.updateProjectionMatrix(); sun.shadow.bias = u ? -.00015 : -.0004; sun.shadow.normalBias = u ? .012 : .05; sun.shadow.radius = u ? 3 : 1; sun.target.updateMatrixWorld(); shade();
 }
-aimSun(null);
+aimSun(null); marks.sky = performance.now() - t0;
 
 const exterior = createExterior(scene), around = createScenery(SUN, HORIZON, exterior.box, exterior.plants); exterior.group.add(around);
 // Nearest things first: the room, then the street, then the sky, so hidden surfaces cost nothing.
 exterior.group.traverse(o => { if (o.isMesh && !o.material.transparent) o.renderOrder = 1; }); sky.renderOrder = 2;
-// What glass and paint reflect: the street itself, photographed once from where the tower stands.
-{ const s = new THREE.Scene(); s.add(sky.clone()); scene.environment = pmrem.fromScene(s, 0, 1, 900).texture; const hide = exterior.group.children.filter(o => o !== around); hide.forEach(o => { o.visible = false; }); scene.environment = pmrem.fromScene(scene, 0, 1, 900, { position: new THREE.Vector3(0, 24, 0) }).texture; hide.forEach(o => { o.visible = true; }); shade(); }
-const interiors = Object.fromEntries(Object.keys(TYPES).map(t => { const i = createInterior(t); i.arrange(starting(t)); scene.add(i.group); return [t, i]; }));
+// What glass and paint reflect: the sky at first, then the street itself, photographed once from where the tower stands.
+const MIRROR = LITE ? 128 : 256; { const s = new THREE.Scene(); s.add(sky.clone()); scene.environment = pmrem.fromScene(s, 0, 1, 900, { size: MIRROR }).texture; }
+let building = 0; const built = async () => { building++; const list = [...renderer.info.programs]; while (!list.every(p => p.isReady())) await new Promise(r => setTimeout(r, 15)); building--; };
+/** Build graphics programs in the background, for drawing to the screen or (mirror) into a reflection. */
+function compile(what, mirror) { const to = renderer.getRenderTarget(); if (mirror) renderer.setRenderTarget(pano); renderer.compile(what, camera, scene); renderer.setRenderTarget(to); return built(); }
+let street = false;
+async function reflectStreet() {
+  if (street) return; await compile(exterior.group, true); if (street || state !== 'outside') return; street = true; const hide = [...exterior.group.children.filter(o => o !== around), marker, ...Object.values(interiors).map(i => i.group)], was = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; });
+  scene.environment = pmrem.fromScene(scene, 0, 1, 900, { size: MIRROR, position: new THREE.Vector3(0, 24, 0) }).texture; hide.forEach((o, i) => { o.visible = was[i]; }); wake();
+}
+marks.city = performance.now() - t0;
+const interiors = {}, preparing = {}, mirrored = new Set(); let indoors = null;
+/** Get one layout ready to walk into: its surfaces, its rooms and its graphics programs. Furniture follows as it arrives. */
+const prepare = type => preparing[type] ||= (async () => {
+  await (indoors ||= initMaterials(true));
+  const i = createInterior(type); i.arrange(starting(type)); scene.add(i.group);
+  await compile(i.group); interiors[type] = i; compile(exterior.group, true); compile(i.group, true).then(() => { mirrored.add(type); wake(); });
+})().catch(e => { preparing[type] = null; throw e; });
 
 // Hover marker: a lit frame around the balcony opening
 const marker = new THREE.Group(); {
@@ -74,7 +93,7 @@ function resize() {
   camera.updateProjectionMatrix(); if (state === 'inside') room.resize(); wake();
 }
 
-let quality = 1, state = 'outside', current = null, hovered = null, flight = null, home = null;
+let quality = 1, waiting = false, state = 'outside', current = null, hovered = null, flight = null, home = null;
 // Reflections: a small panorama from the middle of the room you are in, drawn one side per frame so nothing stutters.
 const pano = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType }), eye = new THREE.CubeCamera(.08, 750, pano); eye.coordinateSystem = renderer.coordinateSystem; eye.updateCoordinateSystem(); scene.add(eye);
 const door = { k: 0, to: 0 };   // the balcony door slides open for you and shuts behind you
@@ -87,7 +106,7 @@ function drawSide() {
   if (++face === 6) { glossy = pmrem.fromCubemap(pano.texture, glossy); setReflections(glossy.texture); setRoomBox(box.at, LO.copy(box.a).min(box.b), HI.copy(box.a).max(box.b)); wake(); }
 }
 const glow = createLight(() => { redraw(); wake(); });
-onArrival(g => { g.traverse(o => { if (o.material) for (const k of ['map', 'normalMap', 'roughnessMap']) if (o.material[k]) renderer.initTexture(o.material[k]); }); if (current) { shade(); redraw(); } wake(); });
+onArrival(g => { g.traverse(o => { if (o.material) for (const k of ['map', 'normalMap', 'roughnessMap']) if (o.material[k]) renderer.initTexture(o.material[k]); }); g.visible = false; compile(g, true); compile(g).then(() => { g.visible = true; if (current) { shade(); redraw(); } wake(); }); });
 const room = createRoom({ canvas, camera, scene, outside: exterior.group, light: glow.light, reflect, expose: k => expose(IN_EXP * k), wake, shade, reduced, inFov, onLeave: () => leave() });
 const setMode = m => { body.dataset.mode = m; };
 const describe = u => `${TYPES[u.type].label}, ${u.area} m²`;
@@ -123,8 +142,12 @@ function makeFlight(u, start) {
 }
 const cut = async fn => { $('#shade').classList.add('on'); await new Promise(r => setTimeout(r, 300)); fn(); wake(); await new Promise(r => setTimeout(r, 60)); $('#shade').classList.remove('on'); };
 
-function enter(u) {
-  if (state !== 'outside') return;
+async function enter(u) {
+  if (state !== 'outside' || waiting) return;
+  if (!interiors[u.type]) { // tapped before this layout finished loading
+    waiting = true; body.classList.add('waiting'); $('#go').textContent = 'Opening the door'; $('#live').textContent = `Loading home ${u.id}`;
+    try { await prepare(u.type); } catch { room.toast('That home did not load. Check your connection and try again.'); return; } finally { waiting = false; body.classList.remove('waiting'); $('#go').textContent = 'Step inside'; }
+  }
   state = 'flying'; setMode('flying'); hovered = null; showMarker(null); tag.classList.remove('on'); canvas.classList.remove('hot'); controls.enabled = false;
   controls.enableDamping = false; controls.update(); controls.enableDamping = true;
   home = camera.position.clone(); current = u; const f = makeFlight(u, home); f.interior = open(u);
@@ -142,7 +165,7 @@ function takeOff() {
   flight = { ...f, dir: -1, t: 0, time: Math.min(5, 2.6 + f.length / 70), q0: camera.quaternion.clone() };
   if (reduced.matches) cut(() => { pose(flight, 0); depart(); }); else wake();
 }
-function depart() { close(current); camera.position.copy(home); controls.enabled = true; controls.update(); state = 'outside'; setMode('outside'); $('#live').textContent = 'Back outside the building.'; canvas.focus({ preventScroll: true }); current = null; }
+function depart() { close(current); camera.position.copy(home); controls.enabled = true; controls.update(); state = 'outside'; setMode('outside'); $('#live').textContent = 'Back outside the building.'; canvas.focus({ preventScroll: true }); current = null; reflectStreet(); }
 
 // ---------- Input ----------
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -170,7 +193,7 @@ const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 let slow = 0, wasBusy = false;
 /** Trade a little sharpness for smoothness if movement keeps running slow on this machine. */
 function pace(ms) {
-  const busy = dirty > 0; if (busy && wasBusy && ms < 60) { slow = Math.max(0, slow + (ms > 27 ? 1 : -1)); if (slow > 45) { slow = 0; const least = 1 / Math.max(1, Math.min(devicePixelRatio, 2)); if (quality > least) { quality = Math.max(least, quality * .85); resize(); } } } wasBusy = busy;
+  const busy = dirty > 0 && !building; if (busy && wasBusy && ms < 60) { slow = Math.max(0, slow + (ms > 27 ? 1 : -1)); if (slow > 45) { slow = 0; const least = 1 / Math.max(1, Math.min(devicePixelRatio, 2)); if (quality > least) { quality = Math.max(least, quality * .85); resize(); } } } wasBusy = busy;
 }
 function frame(now) {
   pace(now - last); const dt = Math.min(.12, (now - last) / 1000); last = now;
@@ -182,18 +205,23 @@ function frame(now) {
     if (flight.t === 1) { const d = flight.dir; flight = null; if (d > 0) arrive(); else depart(); } wake();
   } else if (state === 'inside') room.tick(dt);
   if (current && door.k !== door.to) { door.k = door.to > door.k ? Math.min(1, door.k + dt * 1.8) : Math.max(0, door.k - dt * 1.4); interiors[current.type].setDoor(smooth(0, 1, door.k)); wake(); }
-  if (face < 6 && box && dirty > 0) { drawSide(); wake(); }
+  if (face < 6 && box && dirty > 0 && mirrored.has(box.u.type)) { drawSide(); wake(); }
   if (dirty > 0 && !(state === 'inside' && room.hidden3D)) { dirty--; renderer.render(scene, camera); }
 }
 camera.position.set(-50, 31, 84); resize(); addEventListener('resize', resize);
 canvas.addEventListener('webglcontextlost', ev => { ev.preventDefault(); $('#fail').hidden = false; });
-// Compile every interior once up front so the first click is smooth.
-for (const i of Object.values(interiors)) i.group.visible = true; shade(); renderer.render(scene, camera); for (const i of Object.values(interiors)) i.group.visible = false; shade();
+shade(); marks.setup = performance.now() - t0; await compile(scene); marks.compiled = performance.now() - t0;
 
-/** Time one real frame, waiting for the GPU. */
-function bench(n) { const gl = renderer.getContext(), px = new Uint8Array(4), read = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); renderer.render(scene, camera); read(); const t = performance.now(); for (let i = 0; i < n; i++) { renderer.render(scene, camera); read(); } return (performance.now() - t) / n; }
+/** Time real frames, waiting for the GPU, and keep the quickest: the others were sharing the machine with loading. */
+function bench(n) { const gl = renderer.getContext(), px = new Uint8Array(4), read = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); renderer.render(scene, camera); read(); let best = 1e9; for (let i = 0; i < n; i++) { const t = performance.now(); renderer.render(scene, camera); read(); best = Math.min(best, performance.now() - t); } return best; }
 // Slower graphics get fewer pixels rather than a choppy flight.
-{ const ms = bench(5), ratio = Math.min(devicePixelRatio, 2), floor = ms > 32 ? .7 : 1; if (ms > 15) { quality = Math.min(1, Math.max(floor / ratio, Math.sqrt(15 / ms))); resize(); } }
+function tune() { const ms = bench(LITE ? 3 : 5), ratio = Math.min(devicePixelRatio, 2), floor = ms > 32 ? .7 : 1; if (ms > 15) { quality = Math.min(1, Math.max(floor / ratio, Math.sqrt(15 / ms))); resize(); } }
+if (!LITE) tune(); else renderer.render(scene, camera);
 renderer.setAnimationLoop(frame); setMode('outside');
 marks.ready = performance.now() - t0;
+// With the building on screen, get homes ready in the background: the chosen layout first. Phones stop there, to save data.
+const idle = () => new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 600 })), ahead = async type => { await idle(); try { await prepare(type); } catch { /* tried again when someone steps inside */ } };
+const chosen = () => units[homeSel.value].type; homeSel.addEventListener('change', () => ahead(chosen())); floorSel.addEventListener('change', () => ahead(chosen()));
+if (LITE) { await idle(); if (state === 'outside') tune(); } // on phones, after the building is showing
+ahead(chosen()).then(async () => { await idle(); await reflectStreet(); if (!LITE) for (const t of Object.keys(TYPES)) await ahead(t); });
 window.condo = { renderer, scene, room, marks, enter: id => enter(units.find(u => u.id === id)), leave, get state() { return state; }, bench: (n = 20) => bench(n), get quality() { return quality; }, get info() { return renderer.info.render; } };

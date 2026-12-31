@@ -33,10 +33,18 @@ npx serve .
 node --test *.test.mjs
 ```
 
+## Loading
+
+A picture of the building shows first, then the street, then the home you pick.
+Phones, and browsers set to save data, use the smaller files in `textures/small/`
+and `models/small/`: about 1.6 MB before the building appears and 3 MB more for
+the first home. Add `?check` to the address to see graphics program errors, which
+are off by default because checking slows the start.
+
 ## Limits
 
-The first visit loads about 35 MB. It needs WebGL 2, and has been checked in
-a phone-sized window but not on a physical phone.
+It needs WebGL 2, and has been checked in a phone-sized window but not on a
+physical phone.
 
 ## Credits
 

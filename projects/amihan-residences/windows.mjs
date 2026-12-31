@@ -1,5 +1,6 @@
 // Homes seen through their windows: a picture of each real layout, given depth so it shifts as you move past.
 import * as THREE from 'three';
+import { picture } from './device.mjs';
 import { TYPES, STOREY, SLAB } from './plan.mjs';
 import { LAYOUTS } from './layouts.mjs';
 
@@ -7,7 +8,7 @@ const KEYS = Object.keys(TYPES), H = STOREY - SLAB;
 /** Where the walls between rooms meet the glass, as fractions of the width. */
 const bays = KEYS.map(t => { const w = TYPES[t].w - .16, at = LAYOUTS[t].walls.filter(v => v.axis === 'z' && Math.max(v.from ?? -9, v.to ?? -9) > -.6).map(v => v.at / w + .5).sort((a, b) => a - b); return new THREE.Vector2(at[0] ?? 0, at[1] ?? at[0] ?? 0); });
 const atlas = { value: null };
-export async function loadWindows() { const t = await new THREE.TextureLoader().loadAsync(new URL('./textures/homes.webp', import.meta.url).href); t.anisotropy = 4; atlas.value = t; }
+export async function loadWindows() { const t = await picture('homes.webp'); t.anisotropy = 4; atlas.value = t; }
 
 const vertexShader = `
   #ifdef USE_INSTANCING

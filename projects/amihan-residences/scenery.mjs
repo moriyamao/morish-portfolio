@@ -1,5 +1,6 @@
 // The neighbourhood: streets, blocks of buildings, parks, trees, parked cars and far hills.
 import * as THREE from 'three';
+import { picture } from './device.mjs';
 import { M, Batch, CUBE, rng, canvasTexture } from './kit.mjs';
 
 const PX = 100, PZ = 76, ROAD = 5.5, KERB = 8.5;                 // spacing of the streets, half road width, back of the pavement
@@ -62,7 +63,7 @@ function cityMaterial(m, { up, wide, grid }) {
 // ---------- Trees: scanned models photographed from 12 sides and two heights under this same sun ----------
 const TREES = [[28.77, 19.47], [29.03, 19.47], [29.15, 19.47], [5.43, 3.41], [5.94, 3.41], [6.4, 5.03]]; // picture width and tree height, in the scan's own units
 const treeMap = { value: null }, sunAt = { value: new THREE.Vector3() };
-export async function loadScenery() { const t = await new THREE.TextureLoader().loadAsync(new URL('./textures/trees.webp', import.meta.url).href); t.premultiplyAlpha = true; t.anisotropy = 4; treeMap.value = t; }
+export async function loadScenery() { const t = await picture('trees.webp', true); t.anisotropy = 4; treeMap.value = t; }
 function treeMaterial(shadow) {
   const depth = shadow ? '#include <packing>\n' : '';
   return new THREE.ShaderMaterial({
@@ -155,7 +156,11 @@ export function createScenery(sunFrom, haze, tower, extra) {
   const sets = b.build(g); for (const s of STYLE) if (sets[s.m]) sets[s.m].receiveShadow = false;
 
   // Trees standing in a building's shadow were photographed in the sun, so dim them.
-  const L = sunAt.value, shaded = (x, y, z) => boxes.some(([x0, x1, top, z0, z1]) => { if (x > x0 && x < x1 && z > z0 && z < z1 && y >= top) return false; let a = 0, e = (top - y) / L.y; for (const [p, d, lo, hi] of [[x, L.x, x0, x1], [z, L.z, z0, z1]]) { const m = (lo - p) / d, n = (hi - p) / d; a = Math.max(a, Math.min(m, n)); e = Math.min(e, Math.max(m, n)); } return a < e && e > 0; });
+  const L = sunAt.value, flat = new Float32Array(boxes.flat()), ix = 1 / L.x, iy = 1 / L.y, iz = 1 / L.z, shaded = (x, y, z) => {
+    for (let i = 0; i < flat.length; i += 5) { // does the line towards the sun pass through this box?
+      const up = (flat[i + 2] - y) * iy; if (up <= 0) continue; const a = (flat[i] - x) * ix, b = (flat[i + 1] - x) * ix, hi = a > b ? a : b; if (hi <= 0) continue; const lo = a < b ? a : b; if (lo >= up) continue;
+      const c = (flat[i + 3] - z) * iz, d = (flat[i + 4] - z) * iz; if (Math.max(0, lo, Math.min(c, d)) < Math.min(up, hi, Math.max(c, d))) return true; }
+    return false; };
   const all = [...trees.map(([x, z, h]) => [x, 0, z, h]), ...extra], at = new Float32Array(all.length * 4), how = new Float32Array(all.length * 3);
   all.forEach(([x, y, z, h, small], i) => { const v = small ?? (h < 5 ? 3 + (r() * 3 | 0) : r() * 3 | 0), [size, tall] = TREES[v]; at.set([x, y, z, h / tall * size], i * 4); how.set([v, tall / 2 / size, shaded(x, y + h * .6, z) ? .42 : 1], i * 3); });
   const q = new THREE.InstancedBufferGeometry(), base = new THREE.PlaneGeometry(1, 1); q.index = base.index; q.setAttribute('position', base.attributes.position); q.setAttribute('at', new THREE.InstancedBufferAttribute(at, 4)); q.setAttribute('how', new THREE.InstancedBufferAttribute(how, 3)); q.instanceCount = all.length;

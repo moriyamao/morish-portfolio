@@ -67,7 +67,7 @@ existing EmailJS contact form.
 Run the portfolio, existing client-site, and sandbox checks from the repository root:
 
 ```powershell
-node --test assets.test.cjs portfolio.test.cjs clients/clients.test.cjs sandboxes.test.cjs projects/habitat/model.test.mjs projects/trace/engine.test.mjs projects/amihan-residences/plan.test.mjs projects/amihan-residences/arrange.test.mjs projects/amihan-residences/light.test.mjs
+node --test assets.test.cjs portfolio.test.cjs clients/clients.test.cjs sandboxes.test.cjs projects/habitat/model.test.mjs projects/trace/engine.test.mjs projects/amihan-residences/plan.test.mjs projects/amihan-residences/arrange.test.mjs projects/amihan-residences/light.test.mjs projects/amihan-residences/files.test.mjs
 ```
 
 ## LeakageLens
