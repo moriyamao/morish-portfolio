@@ -27,7 +27,15 @@ button:hover { background: #ffdfab; }
 [data-mode=outside] .outside, [data-mode=inside] .inside { opacity: 1; visibility: visible; }
 [data-mode=inside].looked #hint { opacity: 0; }
 #shade { position: fixed; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; transition: opacity .28s; }
-[data-mode=loading] #shade, #shade.on { opacity: 1; }
+#shade.on { opacity: 1; }
+/* A picture of the building stands in until the 3D view is ready. */
+#poster { position: fixed; inset: 0; background: #a9bccb url(textures/start-wide.webp) center / cover; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .6s, visibility .6s; }
+#wait { position: fixed; left: 50%; bottom: 60px; translate: -50% 0; padding: 12px 18px; border-radius: 12px; background: var(--ink); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; white-space: nowrap; }
+#wait::after { content: ""; display: block; height: 3px; margin-top: 8px; border-radius: 2px; background: linear-gradient(90deg, #2a3b43 35%, var(--lamp) 50%, #2a3b43 65%) 0 0 / 300% 100%; animation: wait 1.6s linear infinite; }
+@keyframes wait { from { background-position: 100% 0; } to { background-position: 0 0; } }
+[data-mode=loading] :is(#poster, #wait, #title) { opacity: 1; visibility: visible; } #title { z-index: 1; }
+.waiting #picker button { opacity: .7; cursor: progress; }
+@media (max-aspect-ratio: 4/5) { #poster { background-image: url(textures/small/start-tall.webp); } }
 #fail { position: fixed; inset: 0; margin: auto; height: max-content; max-width: 34ch; padding: 20px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [hidden] { display: none !important; }
@@ -87,6 +95,6 @@ body:not([data-mode=inside]) #plan { display: none; }
   #inspect { left: 16px; right: 16px; translate: none; bottom: 16px; flex-wrap: wrap; gap: 8px 12px; padding: 12px; justify-content: space-between; } #inspect .row { width: 100%; } #inspect .row button { flex: 1; padding: 0 6px; } #swatches button { width: 32px; min-height: 32px; }
   #catalogue { left: 0; right: 0; bottom: 0; top: 38%; width: auto; border-radius: 16px 16px 0 0; } #toast { top: 124px; width: max-content; }
 }
-@media (prefers-reduced-motion: reduce) { .outside, .inside, #tag, #toast { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .outside, .inside, #tag, #toast, #poster, #wait { transition: none; } #wait::after { animation: none; } }
 #credits { position: fixed; right: clamp(20px, 4vw, 56px); bottom: clamp(20px, 4vw, 44px); padding: 7px 10px; border-radius: 8px; background: var(--ink); color: #e9eef0; font-size: 12.5px; text-decoration: none; } #credits:hover { text-decoration: underline; }
 @media (max-width: 719px) { #credits { right: 20px; left: 20px; bottom: 8px; padding: 0; background: none; font-size: 11px; text-align: center; color: #fff; text-shadow: 0 1px 3px #000c; } #picker { bottom: 34px; } }

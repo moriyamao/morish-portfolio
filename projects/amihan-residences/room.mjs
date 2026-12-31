@@ -168,7 +168,7 @@ export function createRoom({ canvas, camera, scene, outside, light, reflect, exp
   canvas.addEventListener('pointercancel', ev => { fingers.delete(ev.pointerId); if (drag) { items = drag.before; drag = null; refresh(false); } down = pinch = null; });
 
   return {
-    act, select, go,
+    act, select, go, toast,
     /** Load a home's furniture before the camera sets off. */
     load(u, interior) {
       unit = u; home = interior; past = []; future = []; sel = null; k = 0; view = 'room'; body.dataset.view = 'room'; $('#to-room').setAttribute('aria-pressed', true); $('#to-plan').setAttribute('aria-pressed', false); path = null; grid = null; move = null;

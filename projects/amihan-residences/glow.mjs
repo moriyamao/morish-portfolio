@@ -37,8 +37,9 @@ function upload(G, V) {
   return { texs, ref: ref / n };
 }
 export function createLight(onLight) {
-  const count = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 2)), pool = Array.from({ length: count }, () => new Worker(new URL('./light.worker.mjs', import.meta.url), { type: 'module' })), cache = new Map(), waiting = new Map(); let job = 0, part = 0, timer = 0, current = '';
-  for (const w of pool) w.onmessage = ({ data }) => { const done = waiting.get(data.part); waiting.delete(data.part); done?.(data.out); };
+  const count = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 2)), pool = [], cache = new Map(), waiting = new Map(); let job = 0, part = 0, timer = 0, current = '';
+  /** Start the background workers, the first time a home is lit. */
+  const start = () => { while (pool.length < count) { const w = new Worker(new URL('./light.worker.mjs', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const done = waiting.get(data.part); waiting.delete(data.part); done?.(data.out); }; pool.push(w); } };
   const run = (w, msg) => new Promise(done => { msg.part = ++part; waiting.set(msg.part, done); w.postMessage(msg); });
   async function pass(id, home, G, rays, prevG, prev) {
     const n = G.n[2], size = G.n[0] * G.n[1] * 12, V = new Float32Array(size * n), step = Math.max(1, Math.round(n / count / 3)); let next = 0;
@@ -48,7 +49,7 @@ export function createLight(onLight) {
   const show = e => { ['lR', 'lG', 'lB'].forEach((k, i) => { U[k].value = e.texs[i]; }); U.lRef.value = e.ref; };
   const fresh = (k, e) => { const old = cache.get(k); cache.delete(k); cache.set(k, e); show(e); old?.texs.forEach(t => t.dispose()); while (cache.size > 6) { const [q, v] = cache.entries().next().value; cache.delete(q); v.texs.forEach(t => t.dispose()); } onLight(); };
   async function trace(k, home) {
-    const id = ++job; let G = gridFor(home.type, .25), V = null, pg = null;
+    start(); const id = ++job; let G = gridFor(home.type, .25), V = null, pg = null;
     for (let i = 0; i < 4; i++) { const got = await pass(id, home, G, i < 3 ? 32 : 96, pg, V); if (!got) return; V = finish(G, got, i === 3 ? 2 : 0); pg = G; }
     fresh(k, upload(G, V)); const F = gridFor(home.type, .14), out = await pass(id, home, F, 200, G, V); if (!out) return;
     fresh(k, { ...upload(F, finish(F, out, 2)), full: true });

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { SURFACES } from './textures.mjs';
 import { lit } from './glow.mjs';
+import { picture } from './device.mjs';
 
 export function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 export function canvasTexture(w, h, draw, repeat) {
@@ -17,7 +18,7 @@ const surf = (surface, color = '#ffffff', more = {}) => { const { relief = 1, ba
 export const M = {
   // outside
   concrete: surf('concrete', '#f3ece0', { world: 1 }), pier: surf('concrete', '#dccfbd', { world: 1 }), stone: surf('concrete', '#9c9286', { world: 1 }), dark: std('#2b2e30', .42, { metalness: .55 }),
-  soffit: surf('slats', '#ffffff', { world: 1 }), timberOut: surf('slats', '#b3a48f', { world: 1 }), paving: surf('paving', new THREE.Color(1.5, 1.42, 1.3), { world: 1 }), asphalt: surf('asphalt', '#ffffff', { world: 1 }), grass: surf('grass', '#ffffff', { world: 2 }), city: surf('facade', '#ffffff'), city2: surf('facade2', '#ffffff'), city3: surf('facade3', '#ffffff'), city4: surf('facade4', '#ffffff'), plain: surf('concrete', '#ffffff', { world: 1 }), car: std('#ffffff', .24, { vertexColors: true, envMapIntensity: 1.2 }), tinted: std('#1b2124', .06, { envMapIntensity: 1.4 }),
+  soffit: surf('slats', '#ffffff', { world: 1 }), timberOut: surf('slats', '#b3a48f', { world: 1 }), paving: surf('paving', new THREE.Color(1.5, 1.42, 1.3), { world: 1, bake: ['map'] }), asphalt: surf('asphalt', '#ffffff', { world: 1, bake: ['map'] }), grass: surf('grass', '#ffffff', { world: 2, bake: ['map'] }), city: surf('facade', '#ffffff'), city2: surf('facade2', '#ffffff'), city3: surf('facade3', '#ffffff'), city4: surf('facade4', '#ffffff'), plain: surf('concrete', '#ffffff', { world: 1 }), car: std('#ffffff', .24, { vertexColors: true, envMapIntensity: 1.2 }), tinted: std('#1b2124', .06, { envMapIntensity: 1.4 }),
   glass: std('#a9c3c9', .05, { transparent: true, opacity: .16, envMapIntensity: 2.2, depthWrite: false }), rail: std('#c3d8da', .08, { transparent: true, opacity: .2, envMapIntensity: 1.6, depthWrite: false }),
   // inside
   oak: surf('oak', '#ffffff', { relief: .8 }), oakTop: surf('oakTop'), walnut: surf('walnut', new THREE.Color(1, 1.12, .9)), wall: surf('plaster', '#f3f1ec', { relief: .7 }), ceiling: surf('plaster', '#fbfaf8', { relief: .5 }), trim: surf('oakTop', '#d9cbb8'), skirting: std('#f1ede5', .5),
@@ -52,15 +53,14 @@ function worldMapped(m) {
       { vec3 far=texture2D(map,vMapUv.yx*.173+.37).rgb; diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*far,.5)*(.62+.42*gN(vMapUv*.9)+.38*gN(vMapUv*.21)); }`); };
   m.customProgramCacheKey = () => 'world' + (m.userData.world > 1);
 }
-const loader = new THREE.TextureLoader();
 async function loadSurface(name, key) {
-  const url = new URL(`./textures/${name}-${key}.webp`, import.meta.url).href, [w, h] = SURFACES[name].size; let t;
-  for (let n = 0; !t; n++) try { t = await loader.loadAsync(url); } catch (e) { if (n === 3) throw e; await new Promise(r => setTimeout(r, 250 * 2 ** n)); }
+  const [w, h] = SURFACES[name].size, t = await picture(`${name}-${key}.webp`);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(1 / w, 1 / h); if (key === 'map') t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const INDOORS = ['oak', 'oakTop', 'walnut', 'wall', 'ceiling', 'trim', 'skirting', 'counter', 'marble', 'tile', 'bathFloor', 'cabinet', 'steel', 'ceramic', 'mirror', 'pane', 'black', 'brass', 'screen'];
-export async function initMaterials() {
-  const all = Object.values(M).filter(m => m.userData?.surface);
+/** Load the surfaces seen from the street, or the ones seen inside a home. */
+export async function initMaterials(indoors) {
+  const all = Object.values(M).filter(m => m.userData?.surface && indoors === !(m.userData.world || m.userData.surface.startsWith('facade')));
   const baked = {}, want = new Set(all.flatMap(m => m.userData.bake.map(k => `${m.userData.surface} ${k}`)));
   await Promise.all([...want].map(async s => { const [name, k] = s.split(' '); try { (baked[name] ||= {})[k] = await loadSurface(name, k); } catch { console.warn(`Texture missing: ${s}`); } }));
   for (const m of all) { for (const k of m.userData.bake) m[k] = baked[m.userData.surface]?.[k] || null; if (!m.userData.bake.includes('roughnessMap')) m.roughness = .96; if (m.userData.world) worldMapped(m); }

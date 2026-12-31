@@ -1,5 +1,5 @@
 // Pure building data and camera-path maths. No DOM or renderer, so it runs in node tests.
-import { CatmullRomCurve3, Vector3 } from './vendor/three.core.js';
+import { CatmullRomCurve3, Vector3 } from './vendor/three.core.min.js';
 
 export const DEPTH = 8;            // unit depth, facade to corridor wall
 export const CORRIDOR = 2;

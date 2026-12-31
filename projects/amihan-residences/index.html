@@ -10,7 +10,32 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&display=swap">
 <link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="main.mjs">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="vendor/three.core.min.js">
+<link rel="modulepreload" href="vendor/OrbitControls.js">
+<link rel="modulepreload" href="vendor/GLTFLoader.js">
+<link rel="modulepreload" href="vendor/BufferGeometryUtils.js">
+<link rel="modulepreload" href="vendor/SkeletonUtils.js">
+<link rel="modulepreload" href="vendor/meshopt_decoder.module.js">
+<link rel="modulepreload" href="kit.mjs">
+<link rel="modulepreload" href="exterior.mjs">
+<link rel="modulepreload" href="scenery.mjs">
+<link rel="modulepreload" href="windows.mjs">
+<link rel="modulepreload" href="interiors.mjs">
+<link rel="modulepreload" href="room.mjs">
+<link rel="modulepreload" href="glow.mjs">
+<link rel="modulepreload" href="light.mjs">
+<link rel="modulepreload" href="sky.mjs">
+<link rel="modulepreload" href="plan.mjs">
+<link rel="modulepreload" href="layouts.mjs">
+<link rel="modulepreload" href="arrange.mjs">
+<link rel="modulepreload" href="pieces.mjs">
+<link rel="modulepreload" href="models.mjs">
+<link rel="modulepreload" href="blueprint.mjs">
+<link rel="modulepreload" href="textures.mjs">
+<link rel="modulepreload" href="device.mjs">
 </head>
 <body data-mode="loading" data-view="room">
 <canvas id="view" tabindex="0" aria-label="3D view of the condo. Drag to look around, or use the floor and home menus."></canvas>
@@ -21,7 +46,7 @@
 <form id="picker" class="outside" aria-label="Choose a home">
   <label>Floor<select id="floor"></select></label>
   <label>Home<select id="home"></select></label>
-  <button type="submit">Step inside</button>
+  <button id="go" type="submit">Step inside</button>
 </form>
 <a id="credits" class="outside" href="https://github.com/moriyamao/morish-portfolio/blob/main/projects/amihan-residences/CREDITS.md" target="_blank" rel="noopener">Furniture models: Amazon Berkeley Objects, CC BY 4.0. All credits</a>
 <div id="tag" aria-hidden="true"><b></b><span></span></div>
@@ -47,6 +72,8 @@
 </aside>
 <p id="toast" aria-hidden="true"></p>
 <p id="live" class="sr" role="status"></p>
+<div id="poster" aria-hidden="true"></div>
+<p id="wait" role="status">Loading the building</p>
 <div id="shade"></div>
 <p id="fail" hidden>This browser could not start 3D graphics. Try turning on hardware acceleration, or open the page in another browser.</p>
 <script type="module" src="main.mjs"></script>

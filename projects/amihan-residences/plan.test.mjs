@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Vector3 } from './vendor/three.core.js';
+import { Vector3 } from './vendor/three.core.min.js';
 import { units, unitAt, toWorld, flightCurve, TYPES, WIDTH, HALF_D, BALCONY, DOOR_W, PODIUM, STOREY, FLOORS } from './plan.mjs';
 
 test('unit ids are unique and every unit is found by clicking its own facade', () => {
