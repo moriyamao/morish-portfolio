@@ -8,14 +8,14 @@ const root=__dirname;
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'portfolio-site/.build/manifest.json'),'utf8'));
 
-test('all 24 projects appear exactly once in the project index and four curated projects resolve to case studies',async()=>{
+test('all 25 projects appear exactly once in the project index and four curated projects resolve to case studies',async()=>{
  const data=await import(pathToFileURL(path.join(root,'portfolio-site/.build/render.mjs')).href);
- assert.equal(data.allProjects.length,24);
- assert.equal(new Set(data.allProjects.map(p=>p.key)).size,24);
+ assert.equal(data.allProjects.length,25);
+ assert.equal(new Set(data.allProjects.map(p=>p.key)).size,25);
  assert.deepEqual(data.showcase.map(p=>p.key),['habitat','leakagelens','travelease','flyrank']);
  for(const p of data.showcase)assert.ok(p.href.startsWith('/morish-portfolio/case/'),p.title);
- for(const key of ['tutorialcheck','data-scout','mlp','ultrasound','resilience','alx','hotel','trace','marketwise','catalyst','last-tenant','carkit','painterly-dead','solace','celeste','thriftnest','furever','forma','torque','common-ground'])assert.ok(data.allProjects.some(p=>p.key===key),key);
- assert.equal((html.match(/class="v-rows__title"/g)||[]).length,24);
+ for(const key of ['tutorialcheck','data-scout','mlp','ultrasound','resilience','alx','hotel','trace','marketwise','catalyst','last-tenant','carkit','painterly-dead','amihan-residences','solace','celeste','thriftnest','furever','forma','torque','common-ground'])assert.ok(data.allProjects.some(p=>p.key===key),key);
+ assert.equal((html.match(/class="v-rows__title"/g)||[]).length,25);
  assert.equal((html.match(/class="v-panel"/g)||[]).length,5);
 });
 test('six featured certificates are cards and all 23 render as links in the static page',async()=>{

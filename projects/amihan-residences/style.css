@@ -1,0 +1,92 @@
+:root { --ink: #17252c; --paper: #fbf4e8; --lamp: #ffcf87; --ease: cubic-bezier(.2,.7,.2,1); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #3f6684; color: var(--paper); font: 500 16px/1.45 Archivo, "Segoe UI", system-ui, sans-serif; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+#view:active { cursor: grabbing; }
+#view.hot { cursor: pointer; }
+#view:focus-visible { box-shadow: inset 0 0 0 3px var(--lamp); }
+#title { position: fixed; color: var(--ink); left: clamp(20px, 4vw, 56px); top: clamp(20px, 4vw, 48px); pointer-events: none; }
+h1 { font-size: clamp(30px, 4.4vw, 60px); font-weight: 600; font-stretch: 84%; line-height: 1; letter-spacing: -.02em; max-width: 8ch; text-wrap: balance; }
+#title p { margin-top: 12px; font-size: 17px; }
+#picker { position: fixed; left: clamp(20px, 4vw, 56px); bottom: clamp(20px, 4vw, 44px); display: flex; gap: 8px; align-items: end; padding: 12px; border-radius: 14px; background: var(--ink); }
+label { display: grid; gap: 4px; font-size: 13px; color: #c3cdce; }
+select, button { font: inherit; min-height: 44px; border-radius: 8px; border: 0; }
+select { padding: 0 10px; background: #2a3b43; color: var(--paper); font-size: 16px; }
+button { padding: 0 18px; background: var(--lamp); color: var(--ink); font-weight: 600; cursor: pointer; transition: background .2s; }
+button:hover { background: #ffdfab; }
+:is(select, button):focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+#tag { position: fixed; left: 0; top: 0; padding: 8px 12px; border-radius: 8px; background: var(--ink); pointer-events: none; opacity: 0; transition: opacity .15s; white-space: nowrap; font-size: 14px; }
+#tag b { font-size: 17px; margin-right: 8px; color: var(--lamp); font-weight: 600; }
+#tag.on { opacity: 1; }
+#back { position: fixed; left: clamp(16px, 3vw, 40px); top: clamp(16px, 3vw, 36px); }
+#card { position: fixed; left: clamp(16px, 3vw, 40px); bottom: clamp(16px, 3vw, 36px); padding: 14px 18px; border-radius: 12px; background: var(--ink); }
+#card h2 { font-size: 26px; line-height: 1.1; font-weight: 600; font-stretch: 88%; }
+#card p { color: #c3cdce; font-size: 15px; margin-top: 4px; }
+#hint { position: fixed; right: clamp(16px, 3vw, 40px); transition: opacity .35s; bottom: clamp(16px, 3vw, 36px); padding: 8px 12px; border-radius: 8px; background: var(--ink); font-size: 14px; }
+.outside, .inside { opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), visibility .35s; }
+[data-mode=outside] .outside, [data-mode=inside] .inside { opacity: 1; visibility: visible; }
+[data-mode=inside].looked #hint { opacity: 0; }
+#shade { position: fixed; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; transition: opacity .28s; }
+[data-mode=loading] #shade, #shade.on { opacity: 1; }
+#fail { position: fixed; inset: 0; margin: auto; height: max-content; max-width: 34ch; padding: 20px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[hidden] { display: none !important; }
+.quiet { background: #2a3b43; color: var(--paper); font-weight: 500; }
+.quiet:hover { background: #3a4e57; }
+.quiet[aria-pressed=true] { background: var(--paper); color: var(--ink); }
+button:disabled { opacity: .45; cursor: default; }
+#tools { position: fixed; right: clamp(16px, 3vw, 40px); top: clamp(16px, 3vw, 36px); display: flex; gap: 8px; }
+.pair { display: flex; padding: 3px; border-radius: 10px; background: var(--ink); }
+.pair button { min-height: 38px; padding: 0 14px; background: none; color: var(--paper); font-weight: 500; }
+.pair button[aria-pressed=true] { background: var(--paper); color: var(--ink); font-weight: 600; }
+.icon { width: 44px; padding: 0; display: grid; place-items: center; background: var(--ink); }
+.icon svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#tools i { font-style: normal; } #tools u { display: none; text-decoration: none; } #tools button { white-space: nowrap; }
+#tools i { white-space: pre; }
+#skin { background: var(--ink); } #skin[aria-pressed=true] { background: var(--paper); }
+[data-view=room] #skin { display: none; }
+[data-view=plan] #hint { opacity: 0; }
+#inspect { position: fixed; left: 50%; bottom: clamp(16px, 3vw, 36px); translate: -50% 0; display: flex; align-items: center; gap: 20px; padding: 10px 10px 10px 18px; border-radius: 14px; background: var(--ink); }
+#inspect p { display: grid; line-height: 1.25; white-space: nowrap; } #inspect b { font-weight: 600; } #inspect small { color: #c3cdce; font-size: 14px; }
+#inspect .row, #swatches { display: flex; gap: 6px; }
+#swatches button { width: 34px; min-height: 34px; padding: 0; border-radius: 50%; background: var(--c); border: 3px solid var(--ink); box-shadow: 0 0 0 1px #6d7d84; }
+#swatches button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--lamp); }
+#catalogue { position: fixed; right: clamp(16px, 3vw, 40px); top: calc(clamp(16px, 3vw, 36px) + 56px); bottom: clamp(16px, 3vw, 36px); width: 290px; display: flex; flex-direction: column; border-radius: 14px; background: var(--ink); overflow: hidden; }
+#catalogue header { display: flex; justify-content: space-between; align-items: center; padding: 12px 12px 8px 18px; } #catalogue h2 { font-size: 19px; font-weight: 600; }
+#kinds { flex: 1; overflow-y: auto; padding: 0 10px 10px; scrollbar-color: #4a5e67 transparent; }
+#kinds h3 { font-size: 14px; font-weight: 500; color: #c3cdce; padding: 12px 8px 4px; } #kinds ul { list-style: none; padding: 0; }
+#kinds button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 7px 8px; text-align: left; background: none; color: var(--paper); font-weight: 500; line-height: 1.25; } #kinds button:hover { background: #2a3b43; }
+#kinds svg { width: 42px; height: 42px; flex: none; } #kinds small { display: block; font-size: 13px; font-weight: 400; color: #c3cdce; }
+#kinds svg *, #plan * { vector-effect: non-scaling-stroke; } #kinds svg { fill: none; stroke: #b9d3e6; stroke-width: 1; }
+#reset { margin: 10px; }
+#toast { position: fixed; left: 50%; top: 96px; translate: -50% 0; max-width: min(90vw, 440px); padding: 10px 16px; border-radius: 10px; background: var(--paper); color: var(--ink); opacity: 0; pointer-events: none; transition: opacity .2s; } #toast.on { opacity: 1; }
+
+/* The blueprint sheet */
+#plan { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; visibility: hidden; pointer-events: none; fill: none; stroke: #cfe3f2; stroke-width: 1.1; user-select: none; }
+body:not([data-mode=inside]) #plan { display: none; }
+#plan .sheet { fill: #1d4567; stroke: none; } #plan pattern path { stroke: #cfe3f2; opacity: .075; }
+#plan .walls rect { fill: #eaf4fb; stroke: #eaf4fb; } #plan .fix { stroke: #9fc0d8; } #plan .fix .b { fill: #1d4567; }
+#plan .doors line { stroke-width: 2.4; } #plan .thin { stroke: #9fc0d8; } #plan .glass { stroke: #eaf4fb; } #plan .glass rect { fill: #1d4567; } #plan .bal { stroke: #9fc0d8; }
+#plan .it .b { fill: #265579; } #plan .it .r { fill: #21496c; stroke: #7fa7c4; } #plan .it .d { stroke-dasharray: 5 4; stroke: #7fa7c4; } #plan .it .f { fill: #cfe3f2; }
+#plan .on { stroke: #ffcf87; stroke-width: 1.8; } #plan .on .b, #plan .on .r { fill: #58583f; stroke: #ffcf87; } #plan .on .d { stroke: #ffcf87; } #plan .on .f { fill: #ffcf87; } #plan .bad { stroke: #ff9b85; } #plan .bad .b { fill: #7a4640; stroke: #ff9b85; }
+#plan .clear rect { stroke: #7fa7c4; stroke-dasharray: 3 5; } #plan .dims { stroke: #9fc0d8; } #plan .live .m { stroke: #ffcf87; stroke-width: 1.3; } #plan .chip rect { fill: #ffcf87; stroke: none; } #plan .chip text { fill: #17252c; font-weight: 600; }
+#plan text { fill: #eaf4fb; stroke: none; text-anchor: middle; font-weight: 500; } #plan .area, #plan .dim { fill: #b9d3e6; }
+#plan .room, #plan .area { paint-order: stroke; stroke: #1d4567; stroke-width: 4px; stroke-linejoin: round; }
+.skinned #plan :is(.it, .fix, .clear, .rugs) { opacity: 0; } .skinned #plan .it.on { opacity: 1; } .skinned #plan .it.on * { fill: none; }
+.skinned #plan :is(.room, .area) { stroke: #17252c; }
+.skinned #plan .walls rect { fill: #17252c; stroke: #17252c; } .skinned #plan .glass rect { fill: #cfe3f2; } .skinned #plan .doors { stroke: #17252c; } .skinned #plan .thin { stroke: #17252c; }
+
+@media (max-width: 1080px) { #inspect small { display: none; } #back span { display: none; } }
+.holding #hint, .shopping #hint, [data-view=plan].shopping #card { opacity: 0; }
+@media (min-width: 720px) { .shopping #inspect { left: calc(50% - 165px); } }
+@media (max-width: 1180px) { .holding #card { opacity: 0; } }
+@media (max-width: 719px) {
+  #picker { right: 20px; display: grid; grid-template-columns: 76px 1fr; } #picker label { min-width: 0; } #picker select { width: 100%; } #picker button { grid-column: 1 / -1; }
+  #tools { left: 16px; right: 16px; top: 68px; } #tools .pair { position: fixed; top: 16px; right: 16px; } #back { min-height: 44px; } #add { margin-left: auto; }
+  #tools i { display: none; } #tools u { display: inline; } #tools .icon { order: -1; } #hint { left: 16px; right: 16px; top: 124px; bottom: auto; text-align: center; } #card { bottom: 16px; padding: 10px 14px; } #card h2 { font-size: 20px; }
+  #inspect { left: 16px; right: 16px; translate: none; bottom: 16px; flex-wrap: wrap; gap: 8px 12px; padding: 12px; justify-content: space-between; } #inspect .row { width: 100%; } #inspect .row button { flex: 1; padding: 0 6px; } #swatches button { width: 32px; min-height: 32px; }
+  #catalogue { left: 0; right: 0; bottom: 0; top: 38%; width: auto; border-radius: 16px 16px 0 0; } #toast { top: 124px; width: max-content; }
+}
+@media (prefers-reduced-motion: reduce) { .outside, .inside, #tag, #toast { transition: none; } }
+#credits { position: fixed; right: clamp(20px, 4vw, 56px); bottom: clamp(20px, 4vw, 44px); padding: 7px 10px; border-radius: 8px; background: var(--ink); color: #e9eef0; font-size: 12.5px; text-decoration: none; } #credits:hover { text-decoration: underline; }
+@media (max-width: 719px) { #credits { right: 20px; left: 20px; bottom: 8px; padding: 0; background: none; font-size: 11px; text-align: center; color: #fff; text-shadow: 0 1px 3px #000c; } #picker { bottom: 34px; } }

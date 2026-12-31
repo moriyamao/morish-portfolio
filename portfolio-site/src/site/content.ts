@@ -746,6 +746,19 @@ export const lab: LabItem[] = [
     alt: "PAINTERLY DEAD: a zombie bursting into streaks of red paint under a flashlight in front of a rain-soaked gas station",
     href: `${BASE}/projects/painterly-dead/`,
   },
+  {
+    key: "amihan-residences",
+    num: "08",
+    title: "AMIHAN RESIDENCES",
+    kind: "Walk-in condo and furniture planner",
+    group: "space",
+    status: "Playable",
+    line: "Pick any of 88 homes in a condo tower, fly in through the balcony door and rearrange the furniture in 3D or on a blueprint. Scanned materials, with sunlight ray traced in the browser.",
+    tags: ["JavaScript", "Three.js", "WebGL2", "Web Workers"],
+    img: "/assets/shots/amihan-residences.jpg",
+    alt: "AMIHAN RESIDENCES: a condo tower in a tree-lined city, with furnished homes visible through its windows",
+    href: `${BASE}/projects/amihan-residences/`,
+  },
 ];
 
 export type Academic = {

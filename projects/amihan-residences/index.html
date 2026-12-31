@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amihan Residences: step inside</title>
+<meta name="description" content="Click any home in the building and fly through its balcony door.">
+<meta name="theme-color" content="#3f6684">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231e2b31'/><path d='M9 26V7h14v19M13 12h2m2 0h2m-6 5h2m2 0h2m-4 9v-5h2v5' stroke='%23ffd08a' stroke-width='2' fill='none'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body data-mode="loading" data-view="room">
+<canvas id="view" tabindex="0" aria-label="3D view of the condo. Drag to look around, or use the floor and home menus."></canvas>
+<header id="title" class="outside">
+  <h1>Amihan Residences</h1>
+  <p id="lead">Pick a home and step inside.</p>
+</header>
+<form id="picker" class="outside" aria-label="Choose a home">
+  <label>Floor<select id="floor"></select></label>
+  <label>Home<select id="home"></select></label>
+  <button type="submit">Step inside</button>
+</form>
+<a id="credits" class="outside" href="https://github.com/moriyamao/morish-portfolio/blob/main/projects/amihan-residences/CREDITS.md" target="_blank" rel="noopener">Furniture models: Amazon Berkeley Objects, CC BY 4.0. All credits</a>
+<div id="tag" aria-hidden="true"><b></b><span></span></div>
+<svg id="plan" aria-hidden="true"></svg>
+<button id="back" class="inside" type="button">Back<span> to the building</span></button>
+<div id="tools" class="inside">
+  <div class="pair" role="group" aria-label="View"><button id="to-room" type="button" aria-pressed="true">Room</button><button id="to-plan" type="button" aria-pressed="false">Blueprint</button></div>
+  <button id="skin" class="quiet" type="button" aria-pressed="false" aria-label="Show materials"><i>Show m</i><u>M</u>aterials</button>
+  <button id="undo" class="quiet icon" type="button" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button>
+  <button id="redo" class="quiet icon" type="button" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg></button>
+  <button id="add" type="button" aria-expanded="false" aria-controls="catalogue" aria-label="Add furniture">Add<i> furniture</i></button>
+</div>
+<section class="inside" id="card"><h2></h2><p></p></section>
+<p id="hint" class="inside">Tap the floor to walk, tap furniture to change it</p>
+<section id="inspect" aria-label="Selected furniture" hidden>
+  <p><b></b><small></small></p><div id="swatches" role="group" aria-label="Finish"></div>
+  <div class="row"><button id="turn" class="quiet" type="button">Turn</button><button id="copy" class="quiet" type="button">Duplicate</button><button id="remove" class="quiet" type="button">Remove</button><button id="done" type="button">Done</button></div>
+</section>
+<aside id="catalogue" aria-label="Furniture" hidden>
+  <header><h2>Add furniture</h2><button id="shut" class="quiet" type="button">Close</button></header>
+  <div id="kinds"></div>
+  <button id="reset" class="quiet" type="button">Restore original furniture</button>
+</aside>
+<p id="toast" aria-hidden="true"></p>
+<p id="live" class="sr" role="status"></p>
+<div id="shade"></div>
+<p id="fail" hidden>This browser could not start 3D graphics. Try turning on hardware acceleration, or open the page in another browser.</p>
+<script type="module" src="main.mjs"></script>
+</body>
+</html>
