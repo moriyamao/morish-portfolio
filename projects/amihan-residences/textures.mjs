@@ -1,0 +1,21 @@
+// Real-world size in metres of each scanned surface in textures/. Sources are listed in CREDITS.md.
+export const SURFACES = {
+  oak: { size: [1.7, 1.7] },
+  oakTop: { size: [1.83, 1.83] },
+  walnut: { size: [1.6, 1.6] },
+  slats: { size: [1.83, 1.83] },
+  linen: { size: [0.34, 0.34] },
+  plaster: { size: [2, 2] },
+  concrete: { size: [2.71, 2.71] },
+  stone: { size: [1.6, 1.6] },
+  marble: { size: [1.1, 1.1] },
+  zellige: { size: [1.27, 1.27] },
+  bathTile: { size: [2.3, 2.3] },
+  paving: { size: [2.6, 2.6] },
+  asphalt: { size: [2.1, 2.1] },
+  grass: { size: [2, 2] },
+  facade: { size: [1, 1] },
+  facade2: { size: [1, 1] },
+  facade3: { size: [1, 1] },
+  facade4: { size: [1, 1] },
+};

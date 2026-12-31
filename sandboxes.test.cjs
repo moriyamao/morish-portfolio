@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-for (const slug of ['habitat', 'trace', 'painterly-dead']) {
+for (const slug of ['habitat', 'trace', 'painterly-dead', 'amihan-residences']) {
   test(slug + ': static entrypoint assets and relative module imports resolve', () => {
     const root = path.join(__dirname, 'projects', slug);
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -18,8 +18,8 @@ for (const slug of ['habitat', 'trace', 'painterly-dead']) {
       if (visited.has(target) || fs.statSync(target).isDirectory()) return;
       visited.add(target);
       if (/\.(?:mjs|js)$/.test(target)) {
-        const source = fs.readFileSync(target, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-        for (const [, ref] of source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*)['"]([^'"]+)['"]/g)) {
+        const source = fs.readFileSync(target, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+        for (const [, ref] of source.matchAll(/(?:^\s*(?:import|export)\b[^'"`;]*?\bfrom\s*|^\s*import\s*|\bimport\s*\(\s*)['"]([^'"]+)['"]/gm)) {
           if (ref.startsWith('.')) check(ref, target);
           else assert.equal(ref, 'three', 'Unexpected unresolved module import: ' + ref);
         }

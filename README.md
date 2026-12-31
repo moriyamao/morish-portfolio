@@ -6,7 +6,7 @@ Static portfolio with machine learning case studies and reproducible project sou
 
 The portfolio uses the exported Higgsfield design: a sage-and-chartreuse system
 map, reversible scroll animation, project screenshots, case studies, and visible
-certifications. "Connect the pieces" includes all 24 distinct published projects.
+certifications. "Connect the pieces" includes all 25 distinct published projects.
 "Make something real" narrows to HABITAT, LeakageLens, TravelEase, and FlyRank.
 Co-authored research and client concepts retain their attribution and status.
 
@@ -52,9 +52,10 @@ The Sandbox / Just Because section collects interactive tools, learning games, a
 | LAST TENANT | [Playable Roblox experience](https://www.roblox.com/games/102651311116462/LAST-TENANT) | — | Roblox Studio / Luau |
 | CARKIT | [Build and race a race car](projects/carkit/) | — | [Notes and controls](projects/carkit/README.md) |
 | PAINTERLY DEAD | [Painterly zombie survival](projects/painterly-dead/) | — | [Source repository](https://github.com/moriyamao/painterly-dead) |
+| AMIHAN RESIDENCES | [Walk-in condo and furniture planner](projects/amihan-residences/) | — | [Source and checks](projects/amihan-residences/README.md) |
 
 The browser projects run on the existing static GitHub Pages deployment. HABITAT
-vendors Three.js locally; the others have no external runtime dependencies. Each
+and AMIHAN RESIDENCES vendor Three.js locally; the others have no external runtime dependencies. Each
 published project documents its implemented features, tests, data handling, and
 limits in its README.
 
@@ -66,7 +67,7 @@ existing EmailJS contact form.
 Run the portfolio, existing client-site, and sandbox checks from the repository root:
 
 ```powershell
-node --test assets.test.cjs portfolio.test.cjs clients/clients.test.cjs sandboxes.test.cjs projects/habitat/model.test.mjs projects/trace/engine.test.mjs
+node --test assets.test.cjs portfolio.test.cjs clients/clients.test.cjs sandboxes.test.cjs projects/habitat/model.test.mjs projects/trace/engine.test.mjs projects/amihan-residences/plan.test.mjs projects/amihan-residences/arrange.test.mjs projects/amihan-residences/light.test.mjs
 ```
 
 ## LeakageLens
